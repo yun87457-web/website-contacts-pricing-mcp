@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yun87457-web/website-contacts-pricing-intel-mcp",
-  "title": "Website Contacts, Socials, Pricing & LLM Brief MCP Server",
-  "description": "Extract emails, socials, SaaS /pricing tiers, DNS MX/SPF, and /llms.txt briefs from any domain.",
+  "title": "Website Contacts, Pricing, and llms.txt MCP Server",
+  "description": "Extract MX-checked emails, Cloudflare-protected emails, contact forms, socials, SaaS pricing, and /llms.txt briefs.",
   "repository": {
     "url": "https://github.com/yun87457-web/website-contacts-pricing-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.1.2",
   "remotes": [
     {
       "type": "streamable-http",
@@ -26,14 +26,14 @@
     {
       "registryType": "npm",
       "identifier": "sitebrief-website-contacts-pricing-mcp",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "APIFY_TOKEN",
-          "description": "Optional Apify API token for full batch & MCP quota (works keyless in free trial mode)",
+          "description": "Optional Apify API token for full quota ($5/month free credit on free Apify accounts; works keyless in limited trial mode)",
           "isRequired": false,
           "isSecret": true
         }

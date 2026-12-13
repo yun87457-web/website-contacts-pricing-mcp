@@ -13,6 +13,13 @@ Extract verified emails (with role classification), phone numbers, `12+` social 
 - **Short-TTL revalidation (`If-None-Match` / `If-Modified-Since`):** Caps overly long upstream `Cache-Control` headers with a configurable short local TTL (`llmsCacheTtlSeconds`, default `300s`, `0–3600s`) and supports stateless caller validators (`llmsIfNoneMatch`, `llmsIfModifiedSince`) handling `HTTP 304 Not Modified` without re-downloading unchanged bodies.
 - **Pricing never goes stale:** `/pricing` pages are always fetched live (`Cache-Control: no-cache`) completely independently of `/llms.txt` caching, so pricing tier changes appear immediately even when a domain serves long `Cache-Control` headers on `/llms.txt`.
 
+### Recent Updates (v1.1.2)
+- Added Cloudflare `data-cfemail` hex decoding so obfuscated addresses are extracted cleanly.
+- Added DNS MX deliverability status (`emailVerificationStatus` and `deliverabilityHint`) plus `contactFormUrl` and `contactFormUrls`.
+- Added drop-in `startUrls` and `bulkDomains` input compatibility and fixed prose-glued email extraction.
+- Free Apify accounts include $5/month in credit with `APIFY_TOKEN` (up to 10,000 domains/month).
+- Run locally via `npx -y sitebrief-website-contacts-pricing-mcp`.
+
 ## Access Channels
 
 - **Apify Store (Batch + Standby + 10,000 Free Domains/mo):** https://apify.com/spiky_closet/website-contacts-pricing-intel
@@ -81,7 +88,7 @@ Explore our live open dataset of **100 leading DevTools & AI companies** enriche
 Run directly in Claude Desktop, Cursor, Windsurf, or Cline using Node.js 18+ (supports either `APIFY_TOKEN` or `RAPIDAPI_KEY`):
 
 ```bash
-npx -y github:yun87457-web/website-contacts-pricing-mcp
+npx -y sitebrief-website-contacts-pricing-mcp
 ```
 
 ```json
@@ -89,7 +96,7 @@ npx -y github:yun87457-web/website-contacts-pricing-mcp
   "mcpServers": {
     "website-contacts-pricing": {
       "command": "npx",
-      "args": ["-y", "github:yun87457-web/website-contacts-pricing-mcp"],
+      "args": ["-y", "sitebrief-website-contacts-pricing-mcp"],
       "env": { "RAPIDAPI_KEY": "YOUR_FREE_RAPIDAPI_KEY" }
     }
   }

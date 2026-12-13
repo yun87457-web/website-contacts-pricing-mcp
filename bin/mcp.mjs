@@ -3,7 +3,7 @@
  * SiteBrief — Website Contacts, Pricing & /llms.txt MCP Server (Zero-Dependency Node.js 18+ MCP stdio Server)
  *
  * Run locally via:
- *   npx -y github:yun87457-web/website-contacts-pricing-mcp
+ *   npx -y sitebrief-website-contacts-pricing-mcp
  *
  * Authentication (choose one):
  *   - APIFY_TOKEN   (Apify Standby Streamable HTTP MCP backend — Free tier available)
@@ -70,11 +70,7 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "enrich_company_website",
-    "rapidapi": {
-      "method": "GET",
-      "path": "/enrich"
-    }
+    "name": "enrich_company_website"
   },
   {
     "description": "Concurrently enrich up to 50 company domains, URLs, or work emails in a single call.",
@@ -111,18 +107,10 @@ const TOOLS = [
         },
         "llmsCacheTtlSeconds": {
           "default": 300,
-          "description": "Short-lived local TTL (seconds) for /llms.txt in Standby mode (caps long upstream Cache-Control headers; 0 = always revalidate via If-None-Match/If-Modified-Since). /pricing is always fetched live.",
+          "description": "Short-lived local TTL (seconds) for /llms.txt conditional revalidation (0 = force live conditional check). /pricing is always fetched live.",
           "maximum": 3600,
           "minimum": 0,
           "type": "integer"
-        },
-        "llmsIfModifiedSince": {
-          "description": "Optional HTTP-date (RFC1123) from a prior run to send as If-Modified-Since on /llms.txt.",
-          "type": "string"
-        },
-        "llmsIfNoneMatch": {
-          "description": "Optional ETag from a prior run to send as If-None-Match on /llms.txt (returns llmsTxtNotModified=true on HTTP 304 while still fetching /pricing live).",
-          "type": "string"
         },
         "maxPagesPerDomain": {
           "default": 4,
@@ -141,11 +129,7 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "batch_enrich_domains",
-    "rapidapi": {
-      "method": "POST",
-      "path": "/enrich"
-    }
+    "name": "batch_enrich_domains"
   },
   {
     "description": "Fetch any public web page URL and return clean LLM-ready Markdown, page title, meta description, and word count.",
@@ -161,11 +145,7 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "extract_page_markdown",
-    "rapidapi": {
-      "method": "GET",
-      "path": "/markdown"
-    }
+    "name": "extract_page_markdown"
   }
 ];
 
@@ -384,7 +364,7 @@ async function handleRequest(msg) {
           isError: true,
           content: [{
             type: "text",
-            text: `Free trial error (${err.message}). Set APIFY_TOKEN (${APIFY_URL}) or RAPIDAPI_KEY (${RAPIDAPI_URL}) for full access.`
+            text: `Free trial error (${err.message}). Free Apify accounts include $5/month in credit when you set APIFY_TOKEN (${APIFY_URL}), or use RAPIDAPI_KEY (${RAPIDAPI_URL}).`
           }]
         }
       });

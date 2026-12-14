@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yun87457-web/website-contacts-pricing-intel-mcp",
   "title": "Website Contacts, Pricing, and llms.txt MCP Server",
-  "description": "Extract MX-checked emails, Cloudflare-protected emails, contact forms, socials, SaaS pricing, and /llms.txt briefs.",
+  "description": "Extract MX-checked emails, Cloudflare emails, contact forms, socials, pricing, and /llms.txt.",
   "repository": {
     "url": "https://github.com/yun87457-web/website-contacts-pricing-mcp",
     "source": "github"

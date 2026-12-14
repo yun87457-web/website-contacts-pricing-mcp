@@ -12,7 +12,7 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "sitebrief-website-contacts-pricing-mcp";
-const SERVER_VERSION = "1.1.2";
+const SERVER_VERSION = "1.1.3";
 const APIFY_MCP_URL = process.env.MCP_ENDPOINT_OVERRIDE || "https://spiky-closet--website-contacts-pricing-intel.apify.actor/mcp";
 const APIFY_URL = "https://apify.com/spiky_closet/website-contacts-pricing-intel";
 const RAPIDAPI_URL = "https://rapidapi.com/HYunLe/api/website-contacts-socials-pricing-llm-brief-api";
@@ -70,7 +70,14 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "enrich_company_website"
+    "name": "enrich_company_website",
+    "annotations": {
+      "title": "Enrich Company Website Contacts, Pricing, and Brief",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   },
   {
     "description": "Concurrently enrich up to 50 company domains, URLs, or work emails in a single call.",
@@ -129,7 +136,14 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "batch_enrich_domains"
+    "name": "batch_enrich_domains",
+    "annotations": {
+      "title": "Batch Enrich Company Domains",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   },
   {
     "description": "Fetch any public web page URL and return clean LLM-ready Markdown, page title, meta description, and word count.",
@@ -145,7 +159,14 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "extract_page_markdown"
+    "name": "extract_page_markdown",
+    "annotations": {
+      "title": "Extract Public Web Page as Clean Markdown",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   }
 ];
 
@@ -278,7 +299,7 @@ async function handleRequest(msg) {
       jsonrpc: "2.0",
       id,
       result: {
-        tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))
+        tools: TOOLS.map(({ name, description, annotations, inputSchema }) => ({ name, description, annotations, inputSchema }))
       }
     });
   }

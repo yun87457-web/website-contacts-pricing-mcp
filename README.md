@@ -7,6 +7,8 @@
 
 Extract verified emails (with role classification), phone numbers, `12+` social profiles, SaaS `/pricing` tiers & PLG flags, DNS `MX`/`SPF` email provider signals, and `/llms.txt` or clean Markdown company briefs from any company domain or work email.
 
+> **Video Walkthroughs:** [Website Contacts, Pricing & /llms.txt](https://youtu.be/kJ6jlNMGiyM) · [SaaS Pricing Scraper](https://youtu.be/Jnjxg7j7uDM) · [llms.txt Checker](https://youtu.be/n2Jmb17Y-TA)
+
 ### `/llms.txt` Conditional Freshness & Live `/pricing` Isolation (`v1.1`)
 - **Exposes HTTP cache validators:** Every `/llms.txt` enrichment returns `llmsTxtEtag`, `llmsTxtLastModified`, `llmsTxtCacheControl`, `llmsTxtCacheStatus` (`miss` | `hit` | `revalidated_304` | `not_modified_304`), `llmsTxtNotModified`, and `llmsTxtFetchedAt`.
 - **Short-TTL revalidation (`If-None-Match` / `If-Modified-Since`):** Caps overly long upstream `Cache-Control` headers with a configurable short local TTL (`llmsCacheTtlSeconds`, default `300s`, `0–3600s`) and supports stateless caller validators (`llmsIfNoneMatch`, `llmsIfModifiedSince`) handling `HTTP 304 Not Modified` without re-downloading unchanged bodies.

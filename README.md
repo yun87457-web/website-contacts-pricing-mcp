@@ -1,63 +1,84 @@
-# Website Contacts, People, Socials, Pricing & `/llms.txt` Scraper & MCP Server (`v1.2.6`)
+# SiteBrief — Website Contacts, People, Socials, Pricing & `/llms.txt` Scraper & MCP Server (`v1.3.2`)
 
-![Website Contacts & Pricing Intel v1.2.6 vs named Apify competitors](https://raw.githubusercontent.com/yun87457-web/adpulse-mcp-servers/main/assets/benchmarks/website-contacts-v126-comparison.png)
+![Ours - SiteBrief v1.3.2 Blind 30-Domain Batch Benchmark vs named Apify competitors](https://raw.githubusercontent.com/yun87457-web/adpulse-mcp-servers/main/assets/benchmarks/website-contacts-v132-blind30.png)
 
-Extract MX-verified contact emails (`bestEmail`), E.164 phone numbers (`bestPhone`), key people (founders, executives, team, and EU/German `/impressum` notices + optional domain-verified Wikidata `P856`), street-verified postal addresses, **19 social/messaging platforms**, live SaaS `/pricing` tiers & PLG signals, DNS `MX`/`SPF` email provider metadata (with subdomain apex fallback), and `/llms.txt` or clean Markdown company briefs from any company domain, URL, work email, Apify `datasetId`, or CSV URL.
+Extract MX-verified primary & secondary emails (`bestEmail`, `emails`, `otherEmails`), E.164 phones & separated fax numbers (`bestPhone`, `phones`, `phoneDetails`, `fax`), contact form detection (`contactFormKind`), key people (founders, execs, EU/German `/impressum`, opt-in domain-verified Wikidata `P856`), street-verified postal addresses, **20 social/messaging platforms**, live SaaS `/pricing` tiers & PLG flags, DNS `MX`/`SPF` email providers (with apex fallback), and `/llms.txt` or clean Markdown briefs from any domain, URL, work email, Apify `datasetId`, or CSV URL.
 
-Built as a zero-dependency stateless Go binary with zero headless browser overhead (`256 MB` RAM default). **`$0` charged when 0 emails and 0 phone numbers are found by default** (`chargeOnlyWithContacts: true`), `$0` start fee, **`$0.50 / 1,000` enriched websites** (`$0.35` Gold+). Runs in Apify Batch mode, persistent Apify Standby REST API mode, or as a Streamable HTTP **MCP Server** (`POST /mcp`).
+Zero headless browser overhead (`256 MB` RAM default, `87.4 MB` peak on 30 unseen domains). **`$0` charged when 0 emails and 0 phone numbers are found by default** (`chargeOnlyWithContacts: true`), **`$0` start fee**, **`$0.50 / 1,000` enriched websites** (`$0.35` Gold+). Runs in Apify Batch mode, persistent Standby REST API mode, or as a Streamable HTTP **MCP Server** (`POST /mcp`).
 
-> **Video Walkthroughs:** [Website Contacts, Pricing & /llms.txt](https://youtu.be/kJ6jlNMGiyM) · [SaaS Pricing Scraper](https://youtu.be/Jnjxg7j7uDM) · [llms.txt Checker](https://youtu.be/n2Jmb17Y-TA)
+> **Quick Links:** [Apify Store](https://apify.com/spiky_closet/website-contacts-pricing-intel) · [RapidAPI REST](https://rapidapi.com/HYunLe/api/website-contacts-socials-pricing-llm-brief-api) · [Live Tester](https://yun87457-web.github.io/website-contacts-pricing-mcp/) · [n8n Template](https://github.com/yun87457-web/adpulse-mcp-servers/blob/main/website-contacts-pricing-intel/n8n-template.json) · [GitHub Showcase](https://github.com/yun87457-web/website-contacts-pricing-mcp) · [Video Demo](https://youtu.be/kJ6jlNMGiyM) · [SaaS Pricing Video](https://youtu.be/Jnjxg7j7uDM) · [llms.txt Video](https://youtu.be/n2Jmb17Y-TA)
 
 ---
 
-## Verified Benchmark (`cmp20` + 67-Domain Broad Batch, Dec 24, 2026)
+## Copy-Paste AI Coding Prompts (Claude Code, Cursor, Codex, ChatGPT, Lovable)
 
-| Metric | **Ours (`v1.2.6`)** | `akhil_rajesh` | `automation-lab` | `vdrmota` | `datagleaner` | `solidscrape` |
+Use these prompts directly in your AI coding agent to wire **SiteBrief** into your app or workflow in one shot.
+
+### Prompt 1 — Connect SiteBrief as an MCP Server
+
+```text
+Integrate the SiteBrief Website Contacts & Pricing Intel MCP server (https://apify.com/spiky_closet/website-contacts-pricing-intel) into this project.
+Use Streamable HTTP endpoint https://spiky-closet--website-contacts-pricing-intel.apify.actor/mcp with header "Authorization: Bearer ${APIFY_TOKEN}" (or stdio fallback: npx -y sitebrief-website-contacts-pricing-mcp).
+Wire its 3 tools: enrich_company_website, batch_enrich_domains, and extract_page_markdown.
+Read APIFY_TOKEN from environment variables, never hardcode secrets, and handle status/statusReason cleanly.
+```
+
+### Prompt 2 — Integrate SiteBrief REST / Apify Batch API
+
+```text
+Add B2B website enrichment using SiteBrief (https://apify.com/spiky_closet/website-contacts-pricing-intel).
+For single-domain realtime lookup, call GET https://spiky-closet--website-contacts-pricing-intel.apify.actor/enrich?domain=<domain> with Bearer ${APIFY_TOKEN} (or RapidAPI GET https://website-contacts-socials-pricing-llm-brief-api.p.rapidapi.com/enrich?domain=<domain> with x-rapidapi-key).
+For batch jobs, run Apify actor spiky_closet/website-contacts-pricing-intel with chargeOnlyWithContacts: true, includePricing: true, includeLlmsTxt: true, includeDns: true, includePeople: true, maxPagesPerDomain: 6, maxDepth: 2, and optional watchName + outputOnlyChanges: true for repeat monitoring.
+Store bestEmail, emails, otherEmails, bestPhone, phones, fax, contactFormKind, address, people, socialLinks, pricing, mailProvider, llmsTxtUrl, and status/statusReason. Treat $0 rows with 0 contacts or blocked status gracefully without crashing downstream pipelines.
+```
+
+---
+
+## Verified Blind 30-Domain Batch Benchmark (Dec 24, 2026)
+
+All 6 actors ran in identical cold-start Apify Batch mode on the same **30 unseen domains** (healthcare, law, services, DTC, EU/APJ, SaaS, OSS, and dead domains; `vdrmota` capped at `maxRequestsPerStartUrl=6`).
+
+| Metric | **Ours - SiteBrief (`v1.3.2`)** | `akhil_rajesh` | `vdrmota` | `automation-lab` | `datagleaner` | `solidscrape` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Price / 1K sites (Free)** | **`$0.50`** (`$0.35 Gold+`) | `$1.00` (`$0.70 Gold+`) | `$0.90 + $1.80` verify | `$2.00 / page` | `$5.00` (`$3.50 Gold+`) | `$1.25` (`+$1/p >10`) |
-| **Actor start fee** | **`$0`** | `$0.00005` | `$0.03325` | `$0.004` (`4GB`) | `$0` | `$0.00005` |
-| **`$0` on 0 contacts** | **Yes** | Yes | No | No | Yes | No |
-| **Default RAM** | **`256 MB`** (`68–106 MB` peak) | `1024 MB` (`200.5 MB`) | `256 MB` (`89.5 MB`) | `4096 MB` | `1024 MB` | `1024 MB` |
-| **20-domain speed (`cmp20`)** | **`2.65–3.28s`** | `44.47s` | `38.60s` | — | — | — |
-| **Emails found (`cmp20`)** | **`18 / 20`** (`bestEmail`) | `15 / 20` | `11 / 20` | — | — | — |
-| **Phones found (`cmp20`)** | **`8 / 20`** (E.164) | `8 / 20` | `2 / 20` | — | — | — |
-| **Key people (`cmp20`)** | **`9 / 20`** | `9 / 20` | `0 / 20` | — | — | — |
-| **Postal address (`cmp20`)** | **`10 / 20`** | `7 / 20` | `0 / 20` | — | — | — |
-| **Social links (`cmp20`)** | **`85`** (19 platforms) | `68` | `60` | — | — | — |
-| **`/pricing` & `/llms.txt`** | **`12/20 · 14/20`** | `0/20 · 0/20` | `0/20 · 0/20` | — | — | — |
-| **Native AI agent MCP** | **Yes (`POST /mcp`, 3 tools)** | No | No | No | No | No |
+| **Batch wall time** | **`15.5s`** (`15.2s` run) | `58.2s` (`3.7×`) | `62.1s` (`4.0×`) | `85.5s` (`5.5×`) | `195.7s` (`12.6×`) | `103.8s` (`6.7×`) |
+| **Peak RAM** | **`87.4 MB`** | `302.3 MB` | `456.6 MB` | `119.8 MB` | `243.5 MB` | `396.8 MB` |
+| **Compute Units** | **`0.00106 CU`** | `0.01569 CU` (`15×`) | `0.06750 CU` (`64×`) | `0.00571 CU` (`5.4×`) | `0.05371 CU` (`51×`) | `0.02795 CU` (`26×`) |
+| **Actual cost (30 sites)** | **`$0.0120*`** | `$0.02005` | `$0.26600` | `$0.05575` | `$0.07000` | `$0.02255` |
+| **Cost / clean contacted** | **`$0.00050`** | `$0.00091` | `$0.01400` (`28×`) | `$0.00328` | `$0.00412` | `$0.00141` |
+| **Clean email or phone** | **`24 / 30`** | `22 / 30` | `19 / 30` | `17 / 30` (`18` raw) | `17 / 30` | `16 / 30` (`17` raw) |
+| **Emails (domains)** | **`19 / 30`** (`+5 otherEmails`) | `19 / 30` (incl. demo) | `18 / 30` (incl. demo) | `14 / 30` (`15` raw) | `14 / 30` (incl. demo) | `15 / 30` (`16` raw) |
+| **Demo & placeholder filter** | **`Clean (0)`** | Leaked (`holded`) | Leaked (`holded`) | Leaked (`holded`) | Leaked (`holded`) | Leaked (both) |
+| **Social profiles** | **`124`** (`20` platforms) | `108` | `104` | `117` | `91` | `90` |
+| **`/pricing` · `/llms.txt` · MCP** | **`8 · 12 · Yes`** (`3` tools) | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` |
+| **Start fee · `$0` on 0 hits** | **`$0 · Yes`** (`$0.50/1K`) | `$0.00005 · Yes` | `$0.004 · No` | `$0.03325 · No` | `$0 · Yes` (`$5/1K`) | `$0.00005 · No` |
 
-*Pricing, RAM, and MCP flags verified from live Apify Store API (Dec 24, 2026). Cells marked `—` are not benchmarked on that Actor. Broad 67-domain batch (SaaS, DTC Shopify, clinics, law firms, agencies, DE/FR/JP/KR sites, subdomains, redirects, WAF, empty, dead) completed in **6.59s** at **105.5 MB peak RAM** (`0` restarts) with **45/67 billed** (`$0` on 9 empty & 13 WAF/error sites).*
+*\*Ours - SiteBrief owner self-run incurred `$0.00037` infra (`$0` charged events); customer Free-tier list cost = `24` contacted × `$0.0005` = `$0.0120`. Competitor costs show actual `usageTotalUsd` from Apify run stats. Selected benchmark categories shown above; demo/placeholder filter checks `expenses@democlient.holded.com` and `ejemplo@tudominio.com`. `automation-lab` raw count included French SIREN `819 489 626` on `qonto.com`.*
 
 ---
 
-## Core Capabilities
+## Core Capabilities (`v1.3.2`)
 
-### Smart Link-Discovery Crawler & Email Extractor
-- Discovers high-value subpages directly from homepage HTML (`contact`, `contact-us`, `kontakt`, `impressum`, `imprint`, `legal`, `about`, `team`, `leadership`, `founders`, `privacy`, `terms`, `help`, `stores`, Shopify `/pages/*`, plus 1-hop `/contact/support` fallback when 0 emails are found) up to `maxPagesPerDomain` (`1–12`, default `6`).
-- Decodes Cloudflare `data-cfemail` XOR protection, HTML numeric/hex entities (`&#64;`, `&#x40;`, `%40`), split inline tags (`<span>hello</span>@<span>acme.com</span>`), JS string concatenation (`'ops' + '@' + 'acme.com'`), and `[at]`/`(at)` obfuscation.
-- Filters asset filenames (`.png`, `.avif`, `.svg`, etc.), international placeholder domains (`example.com`, `ejemplo.com`, `beispiel.com`), DB credential strings, and glued inline HTML prefixes/TLDs.
-- Ranks canonical role inboxes (`sales@`, `founder@`, `hello@`, `info@`, `contact@`, `support@`) ahead of compliance/legal/copyright aliases (`privacy@`, `copyright@`, `dsa-authorities@`) to populate `bestEmail`.
+### Multilingual Link-Graph BFS Crawler & Sibling Subdomains
+- Scores discovered anchor text and URL tokens across **EN / DE / FR / ES / IT / NL / JP / KR** (`contact`, `kontakt`, `impressum`, `mentions-legales`, `sobre-nosotros`, `privacy`, `press`, `about`, `team`, `leadership`, Shopify `/pages/*`) up to `maxPagesPerDomain` (`1–20`, default `6`) and `maxDepth` (`1–3`, default `2`).
+- Automatically explores apex-matching sibling subdomains (`help.*`, `support.*`, `privacy.*`, `legal.*`, `press.*`, `media.*`, `news.*`, `newsroom.*`, `careers.*`, `jobs.*`, `contact.*`, `about.*`, `trust.*`, `security.*`) unless `sameDomainOnly: true`.
+- **Adaptive Wave 2 + `/sitemap.xml` Fallback (`fullCrawlFallback: true`)**: When Wave 1 finds 0 emails, automatically probes `/sitemap.xml` and the next highest-scored internal links within `maxSecondsPerDomain` (`3–60s`, default `20s`).
+- Supports `includeUrlPatterns` / `excludeUrlPatterns` wildcard filtering, optional `respectRobotsTxt` compliance (`pagesSkippedByRobots`), and optional `retryBlockedWithProxy` (only retries `403`/`429`/`503` via your `proxyConfiguration`, keeping healthy HTTP `200` sites on `$0` direct HTTP).
 
-### E.164 Phones, Postal Addresses & Key People
-- **E.164 Phones (`bestPhone`, `phones`)**: Auto-infers country code from ccTLD (or `defaultPhoneCountry`), strips redundant trunk `0`s (`+44`, `+49`, `+33`, etc.), deduplicates equivalent formats (`+17373734411` and `737-373-4411` merge into one), and filters EU/US dates, decimal/count ranges, test cards (`4242 4242 4242`), and business registration numbers.
-- **Postal Addresses (`address`)**: Extracts street-verified addresses from JSON-LD `PostalAddress`, `<address>` elements, and `/impressum` or footer lines (rejecting city-only stubs).
-- **Key People (`people`, `keyPerson`, `keyPersonTitle`)**: 4-layer extraction — JSON-LD `Person`/`founder`/`employee`, team/about/leadership pages (filtering external VCs, advisors, and former-company bios), German/EU `/impressum` legal headings (`Geschäftsführung`, `Vorstand`, `Inhaber`, `Managing Director`), and opt-in domain-verified Wikidata `P169`/`P112` (`includeWikidataPeople: true`, strictly verified against `P856` official website domain).
+### Clean Email, Phone, Fax & Contact Form Hygiene
+- **Primary vs Secondary Email Split (`emails` / `otherEmails`)**: Separates on-domain corporate emails from sister-brand or third-party mailboxes (preserving SMB free-mail contacts only when 0 on-domain emails exist). Decodes Cloudflare `data-cfemail`, HTML entities, split tags, JS string concatenation, and `[at]` obfuscation while filtering demo (`democlient.*`), international placeholder (`ejemplo@tudominio.com`, `exemple@votredomaine.com`), asset filenames, and DB credentials.
+- **E.164 Phones, Fax Split & Form Classification**: Auto-infers country code from ccTLD and `<html lang="...">`, enforces NANP validation, separates fax lines into `fax`, returns structured `phoneDetails`, extracts embedded hydration JSON `tel:` links, rejects sequences/Fibonacci/test-card noise, and tags `contactFormKind` (`hubspot`, `typeform`, `intercom`, `zendesk`, `standard`, etc.).
+- **Key People & Street Addresses**: Extracts founders, executives, team members, and EU/German `/impressum` legal headings (plus opt-in domain-verified Wikidata `P856` via `includeWikidataPeople: true`). Street-verifies postal addresses from JSON-LD `PostalAddress`, `<address>`, and `/impressum` blocks (including Estonian `tn <num>` while filtering US city-only stubs like `Gallatin, TN 37066`).
 
-### 19 Social & Messaging Platforms
-Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` and filtering share/status/help/settings/download/XML-namespace noise) across:
-`linkedin`, `x`, `github`, `youtube`, `instagram`, `facebook`, `tiktok`, `threads`, `bluesky`, `snapchat`, `whatsapp`, `telegram`, `discord`, `slack`, `medium`, `substack`, `crunchbase`, `producthunt`, `g2`.
+### 20 Social & Messaging Platforms
+Extracts canonical profile links (blocking external Medium/Substack article URLs, share/status/help/settings/download/XML-namespace noise) across:
+`linkedin`, `x`, `github`, `youtube`, `instagram`, `facebook`, `tiktok`, `threads`, `bluesky`, `snapchat`, `whatsapp`, `telegram`, `discord`, `slack`, `medium`, `substack`, `crunchbase`, `producthunt`, `g2`, `pinterest`.
 
-### Live SaaS `/pricing`, `/llms.txt` & DNS MX/SPF
-- **SaaS Pricing Page Parser**: Always fetches `/pricing` (or linked `/plans`) live (`Cache-Control: no-cache`). Filters payout/volume/revenue thresholds (`$2,500`, `$15,000`, `€100,000+`), preserves compact units (`$2.5k`), ranks recurring cadence prices first in `pricingSummary`, and extracts PLG booleans (`hasFreeTier`, `hasFreeTrial`, `hasEnterpriseTier`, `hasUsageBased`, `hasSelfServeSignup`).
-- **`/llms.txt` & Clean Markdown Brief**: Conditional `ETag` / `If-Modified-Since` (`HTTP 304`) revalidation via `llmsCacheTtlSeconds` (default `300s`), falling back to clean linear-time HTML-to-Markdown (`briefSource: "html"`).
-- **DNS MX/SPF + Apex Fallback**: Resolves `MX`/`SPF` with automatic root-domain fallback for subdomains (e.g. `blog.cloudflare.com` → `mxDomain: "cloudflare.com"`), identifying `Google Workspace`, `Microsoft 365`, `Proton`, `Zoho`, `Fastmail`, `Custom`, and disposable domains — even on WAF-blocked (`403`/`429`) sites.
-
-### Pipeline Chaining, Deduplication & Optional JS Hook
-- Drop-in input compatibility: `domains`, `domain`, `urls`, `startUrls` (`requestListSources`), `bulkDomains`, **`datasetId` + `datasetUrlField`**, and SSRF-guarded **`csvUrl` + `csvColumn`**.
-- **`skipSeenDomains` + `seenDomainsStoreName`**: Cross-run Apify Key-Value Store deduplication.
-- **`dedupeByFinalDomain`**: Deterministic earliest-input survivor with `mergedInputs` audit trail (spills to temp disk above 500 targets to keep `256 MB` RAM flat).
-- **Optional Actor-to-Actor JS Render Hook**: `renderJavaScript: true` + `jsRenderActorId` invokes your chosen headless renderer only on detected empty SPA shells (`needsJavaScript: true`).
+### Live SaaS `/pricing`, `/llms.txt`, DNS MX/SPF & Watch Mode
+- **Live `/pricing` Parser**: Fetches `/pricing` (or linked `/plans`) live (`Cache-Control: no-cache`), filters volume/payout thresholds, ranks recurring cadence prices first, and extracts PLG flags (`hasFreeTier`, `hasFreeTrial`, `hasEnterpriseTier`, `hasUsageBased`, `hasSelfServeSignup`).
+- **`/llms.txt` & Clean Markdown Brief**: Conditional `ETag` / `If-Modified-Since` (`HTTP 304`) caching with linear-time HTML-to-Markdown fallback.
+- **DNS `MX`/`SPF` with Apex Fallback**: Identifies `Google Workspace`, `Microsoft 365`, `Proton`, `Zoho`, `Fastmail`, `Custom`, and disposable domains with subdomain apex fallback.
+- **Change-Monitoring Watch Mode (`watchName` / `outputOnlyChanges`)**: Persists named snapshots in Apify Key-Value Store and flags `changed` / `changeSummary` when emails, phones, pricing, people, address, or status change across repeat runs.
+- **Pipeline Chaining & Dedup**: Supports `domains`, `domain`, `urls`, `startUrls`, `bulkDomains`, `datasetId` + `datasetUrlField`, SSRF-guarded `csvUrl` + `csvColumn`, `skipSeenDomains`, `dedupeByFinalDomain`, and optional `renderJavaScript` + `jsRenderActorId` SPA hook.
 
 ---
 
@@ -65,7 +86,7 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 
 - **Event**: `domain-enriched`
 - **Rate**: **`$0.0005`** per website with at least one email or phone (**`$0.50` / 1,000**, **`$0.35` Gold+**)
-- **`$0` on 0 contacts (default `chargeOnlyWithContacts: true`)**: Websites returning 0 emails and 0 phone numbers, WAF blocks (`403`/`429`), errors, and empty inputs (`{"domains": []}`) incur **`$0`**.
+- **`$0` on 0 contacts (default `chargeOnlyWithContacts: true`)**: Websites returning 0 emails and 0 phone numbers, blocked responses, errors, and empty inputs incur **`$0`**.
 - **Apify Free tier (`$5/mo` credit)**: Up to **10,000 enriched websites/month free**.
 
 ---
@@ -74,20 +95,19 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `domains` / `urls` / `startUrls` / `bulkDomains` | various | `["stripe.com","linear.app","vercel.com"]` | Domains, full URLs, work emails, or `requestListSources`. |
-| `datasetId` / `datasetUrlField` | `string` | `""` | Chain directly from another Apify dataset. |
-| `csvUrl` / `csvColumn` | `string` | `""` | Import targets from a public CSV URL (SSRF-guarded). |
-| `skipSeenDomains` / `seenDomainsStoreName` | `bool` / `string` | `false` | Cross-run KV Store deduplication. |
+| `domains` / `urls` / `startUrls` / `bulkDomains` | various | sample 3 | Domains, full URLs, work emails, or `requestListSources`. |
+| `datasetId` / `csvUrl` | `string` | `""` | Chain from another Apify dataset or public CSV URL. |
+| `skipSeenDomains` / `dedupeByFinalDomain` | `boolean` | `false` | Cross-run KV dedupe and redirect-survivor merging. |
 | `chargeOnlyWithContacts` | `boolean` | `true` | Charge `$0` when 0 emails and 0 phones are found. |
-| `dedupeByFinalDomain` | `boolean` | `false` | Merge redirect duplicates into earliest survivor with `mergedInputs`. |
-| `includePeople` | `boolean` | `true` | Extract founders/execs/team/`/impressum` legal names. |
-| `includeWikidataPeople` | `boolean` | `false` | Opt-in domain-verified Wikidata `P856` CEO/Founder fallback. |
-| `defaultPhoneCountry` | `string` | auto / `"US"` | ISO-2 code for E.164 normalization. |
-| `includePricing` | `boolean` | `true` | Live `/pricing` parser (volume limits filtered). |
-| `includeLlmsTxt` / `includeMarkdown` / `includeDns` | `boolean` | `true` | `/llms.txt`, Markdown brief, and DNS `MX`/`SPF` with apex fallback. |
-| `maxPagesPerDomain` | `integer` | `6` | Smart link-discovery crawl budget (`1–12`). |
-| `concurrency` | `integer` | `8` | Parallel workers (`1–25`, globally bounded outbound HTTP). |
-| `renderJavaScript` / `jsRenderActorId` | `bool` / `string` | `false` / `""` | Optional Actor-to-Actor JS rendering hook for SPA shells. |
+| `maxPagesPerDomain` | `integer` | `6` | Wave 1 BFS page budget (`1–20`). |
+| `maxDepth` / `maxSecondsPerDomain` | `integer` | `2` / `20` | Link-graph depth (`1–3`) and per-domain time budget (`3–60s`). |
+| `sameDomainOnly` / `fullCrawlFallback` | `boolean` | `false` / `true` | Toggle sibling subdomains and adaptive Wave 2 + `/sitemap.xml`. |
+| `includeUrlPatterns` / `excludeUrlPatterns` | `array` | `[]` | Substring/wildcard (`*`) subpage URL allow/block lists. |
+| `respectRobotsTxt` / `retryBlockedWithProxy` | `boolean` | `false` / `false` | Optional `/robots.txt` mode and proxy retry on `403`/`429`/`503`. |
+| `watchName` / `outputOnlyChanges` | `string` / `bool` | `""` / `false` | Diff repeat runs against a named KV Store snapshot. |
+| `includePeople` / `includeWikidataPeople` | `boolean` | `true` / `false` | Founders/execs/`/impressum` + opt-in Wikidata `P856` lookup. |
+| `includePricing` / `includeLlmsTxt` / `includeDns` | `boolean` | `true` | Live `/pricing`, `/llms.txt` brief, and DNS `MX`/`SPF`. |
+| `concurrency` | `integer` | `8` | Parallel workers (`1–25`). |
 
 ---
 
@@ -95,7 +115,7 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `/` | `GET` | Service metadata (`version: "1.2.0"`) |
+| `/` | `GET` | Service metadata (`version: "1.3.0"`) |
 | `/healthz` | `GET` | Health check (`{"ok":true}`) |
 | `/enrich?domain=stripe.com` | `GET` | Enrich one domain, URL, or work email |
 | `/enrich` | `POST` | Batch-enrich up to 50 domains synchronously |
@@ -105,7 +125,7 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 ```json
 {
   "mcpServers": {
-    "website-contacts-pricing-intel": {
+    "sitebrief": {
       "type": "streamable-http",
       "url": "https://spiky-closet--website-contacts-pricing-intel.apify.actor/mcp",
       "headers": {
@@ -116,11 +136,24 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 }
 ```
 
+Or run locally via `stdio`:
+
+```json
+{
+  "mcpServers": {
+    "sitebrief": {
+      "command": "npx",
+      "args": ["-y", "sitebrief-website-contacts-pricing-mcp"]
+    }
+  }
+}
+```
+
 ### Exposed MCP Tools
 
 | Tool | Required Arguments | Description |
 | :--- | :--- | :--- |
-| `enrich_company_website` | `domain` | Enrich one domain with `bestEmail`, `bestPhone`, `address`, `people`, 19 socials, `/pricing`, DNS `MX`/`SPF`, and `/llms.txt` or Markdown brief (`$0` on 0 contacts). |
+| `enrich_company_website` | `domain` | Enrich one domain with `bestEmail`, `otherEmails`, `bestPhone`, `fax`, `contactFormKind`, `address`, `people`, 20 socials, `/pricing`, DNS `MX`/`SPF`, and `/llms.txt` or Markdown brief (`$0` on 0 contacts). |
 | `batch_enrich_domains` | `domains` | Concurrently enrich up to 50 domains with optional `dedupeByFinalDomain`. |
 | `extract_page_markdown` | `url` | Fetch any public URL as clean LLM-ready Markdown. |
 
@@ -129,6 +162,6 @@ Extracts canonical profile links (preferring LinkedIn `/company/` over `/in/` an
 ## Related Actors
 
 - **[Google Ads Transparency Scraper & MCP](https://apify.com/spiky_closet/google-ads-transparency-scraper)** — Active Google Search, YouTube & Display ads, EU/EEA DSA reach, and ad-spend screening.
-- **[Website Tech Stack, GTM Ad Pixels & DNS SaaS Detector](https://apify.com/spiky_closet/tech-stack-ad-pixel-detector)** — 270+ HTTP/DNS rules, GTM & first-party sGTM unpacking, consent-gating signals.
+- **[Website Tech Stack, GTM Ad Pixels & DNS SaaS Detector](https://apify.com/spiky_closet/tech-stack-ad-pixel-detector)** — 180+ HTTP/DNS rules, GTM & consent-gating signals.
 - **[Unified 13-ATS Jobs, Salary & Hiring Intelligence](https://apify.com/spiky_closet/ats-jobs-hiring-intel)** — 13 ATS platforms with salary normalization, JD tech signals, and freshness scoring.
 - **[SEC EDGAR Startup Funding (Form D), Insider Buys (Form 4) & 8-K](https://apify.com/spiky_closet/sec-funding-insider-mcp)** — Official SEC filings with SPV filtering and VWAP cluster buys.

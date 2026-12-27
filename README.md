@@ -1,10 +1,10 @@
-# SiteBrief — Website Contacts, People, Socials, Pricing & `/llms.txt` Scraper & MCP Server (`v1.3.2`)
+# SiteBrief — Website Contacts, People, Socials, Pricing & `/llms.txt` Scraper & MCP Server (`v1.3`, npm `1.3.2`)
 
 ![Ours - SiteBrief v1.3.2 Blind 30-Domain Batch Benchmark vs named Apify competitors](https://raw.githubusercontent.com/yun87457-web/adpulse-mcp-servers/main/assets/benchmarks/website-contacts-v132-blind30.png)
 
 Extract MX-verified primary & secondary emails (`bestEmail`, `emails`, `otherEmails`), E.164 phones & separated fax numbers (`bestPhone`, `phones`, `phoneDetails`, `fax`), contact form detection (`contactFormKind`), key people (founders, execs, EU/German `/impressum`, opt-in domain-verified Wikidata `P856`), street-verified postal addresses, **20 social/messaging platforms**, live SaaS `/pricing` tiers & PLG flags, DNS `MX`/`SPF` email providers (with apex fallback), and `/llms.txt` or clean Markdown briefs from any domain, URL, work email, Apify `datasetId`, or CSV URL.
 
-Zero headless browser overhead (`256 MB` RAM default, `87.4 MB` peak on 30 unseen domains). **`$0` charged when 0 emails and 0 phone numbers are found by default** (`chargeOnlyWithContacts: true`), **`$0` start fee**, **`$0.50 / 1,000` enriched websites** (`$0.35` Gold+). Runs in Apify Batch mode, persistent Standby REST API mode, or as a Streamable HTTP **MCP Server** (`POST /mcp`).
+Zero headless browser overhead (`256 MB` RAM default, `87.4 MB` peak on 30 unseen domains). **`$0` charged when 0 emails and 0 phone numbers are found by default** (`chargeOnlyWithContacts: true`), **`$0` start fee**, **`$0.35 / 1,000` enriched websites** (`$0.25` Gold+, **14,200+ free/mo** on `$5`). Runs in Apify Batch mode, persistent Standby REST API mode, or as a Streamable HTTP **MCP Server** (`POST /mcp`).
 
 > **Quick Links:** [Apify Store](https://apify.com/spiky_closet/website-contacts-pricing-intel) · [RapidAPI REST](https://rapidapi.com/HYunLe/api/website-contacts-socials-pricing-llm-brief-api) · [Live Tester](https://yun87457-web.github.io/website-contacts-pricing-mcp/) · [n8n Template](https://github.com/yun87457-web/adpulse-mcp-servers/blob/main/website-contacts-pricing-intel/n8n-template.json) · [GitHub Showcase](https://github.com/yun87457-web/website-contacts-pricing-mcp) · [Video Demo](https://youtu.be/kJ6jlNMGiyM) · [SaaS Pricing Video](https://youtu.be/Jnjxg7j7uDM) · [llms.txt Video](https://youtu.be/n2Jmb17Y-TA)
 
@@ -50,7 +50,7 @@ All 6 actors ran in identical cold-start Apify Batch mode on the same **30 unsee
 | **Demo & placeholder filter** | **`Clean (0)`** | Leaked (`holded`) | Leaked (`holded`) | Leaked (`holded`) | Leaked (`holded`) | Leaked (both) |
 | **Social profiles** | **`124`** (`20` platforms) | `108` | `104` | `117` | `91` | `90` |
 | **`/pricing` · `/llms.txt` · MCP** | **`8 · 12 · Yes`** (`3` tools) | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` | `0 · 0 · No` |
-| **Start fee · `$0` on 0 hits** | **`$0 · Yes`** (`$0.50/1K`) | `$0.00005 · Yes` | `$0.004 · No` | `$0.03325 · No` | `$0 · Yes` (`$5/1K`) | `$0.00005 · No` |
+| **Start fee · `$0` on 0 hits** | **`$0 · Yes`** (`$0.35/1K` now; `$0.50/1K` on Dec 24) | `$0.00005 · Yes` | `$0.004 · No` | `$0.03325 · No` | `$0 · Yes` (`$5/1K`) | `$0.00005 · No` |
 
 *\*Ours - SiteBrief owner self-run incurred `$0.00037` infra (`$0` charged events); customer Free-tier list cost = `24` contacted × `$0.0005` = `$0.0120`. Competitor costs show actual `usageTotalUsd` from Apify run stats. Selected benchmark categories shown above; demo/placeholder filter checks `expenses@democlient.holded.com` and `ejemplo@tudominio.com`. `automation-lab` raw count included French SIREN `819 489 626` on `qonto.com`.*
 
@@ -85,9 +85,9 @@ Extracts canonical profile links (blocking external Medium/Substack article URLs
 ## Pricing (Pay-Per-Event, `$0` Start Fee, `$0` on 0 Contacts)
 
 - **Event**: `domain-enriched`
-- **Rate**: **`$0.0005`** per website with at least one email or phone (**`$0.50` / 1,000**, **`$0.35` Gold+**)
+- **Rate**: **`$0.00035`** per website with at least one email or phone (**`$0.35` / 1,000**, **`$0.25` Gold+**)
 - **`$0` on 0 contacts (default `chargeOnlyWithContacts: true`)**: Websites returning 0 emails and 0 phone numbers, blocked responses, errors, and empty inputs incur **`$0`**.
-- **Apify Free tier (`$5/mo` credit)**: Up to **10,000 enriched websites/month free**.
+- **Apify Free tier (`$5/mo` credit)**: **14,200+ enriched websites/month free**.
 
 ---
 
@@ -162,6 +162,6 @@ Or run locally via `stdio`:
 ## Related Actors
 
 - **[Google Ads Transparency Scraper & MCP](https://apify.com/spiky_closet/google-ads-transparency-scraper)** — Active Google Search, YouTube & Display ads, EU/EEA DSA reach, and ad-spend screening.
-- **[Website Tech Stack, GTM Ad Pixels & DNS SaaS Detector](https://apify.com/spiky_closet/tech-stack-ad-pixel-detector)** — 180+ HTTP/DNS rules, GTM & consent-gating signals.
-- **[Unified 13-ATS Jobs, Salary & Hiring Intelligence](https://apify.com/spiky_closet/ats-jobs-hiring-intel)** — 13 ATS platforms with salary normalization, JD tech signals, and freshness scoring.
+- **[Website Tech Stack, GTM Ad Pixels & DNS SaaS Detector](https://apify.com/spiky_closet/tech-stack-ad-pixel-detector)** — 292 unique HTTP & DNS technologies (226 HTTP + 88 TXT/SPF + 10 MX), GTM & consent-gating signals, and 67 unique DNS TXT SaaS tools.
+- **[Unified 17-ATS Jobs, Salary & Hiring Intelligence](https://apify.com/spiky_closet/ats-jobs-hiring-intel)** — 17 proxy-free ATS platforms plus 699K+ global jobs with salary normalization, JD tech signals, and freshness scoring.
 - **[SEC EDGAR Startup Funding (Form D), Insider Buys (Form 4) & 8-K](https://apify.com/spiky_closet/sec-funding-insider-mcp)** — Official SEC filings with SPV filtering and VWAP cluster buys.

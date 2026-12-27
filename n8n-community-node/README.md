@@ -1,24 +1,19 @@
 # n8n-nodes-sitebrief-enrichment
 
-Official n8n community node for **SiteBrief** — Website Contacts, Socials, SaaS `/pricing`, DNS `MX`/`SPF` & `/llms.txt` Enrichment API.
-
-## Installation
-
-In n8n, open **Settings → Community Nodes → Install** and enter:
-
-```
-n8n-nodes-sitebrief-enrichment
-```
-
-## Credentials
-
-1. Subscribe to the free Basic plan on RapidAPI (`website-contacts-socials-pricing-llm-brief-api`, 500 req/mo).
-2. In n8n, create a **SiteBrief RapidAPI** credential and paste your `x-rapidapi-key`.
+n8n community node for enriching B2B company domains with verified emails, phone numbers, social links, live SaaS pricing tiers, DNS records, leadership contacts, and `/llms.txt` briefs.
 
 ## Operations
 
-- **Enrich Domains (`POST /enrich`)**: Batch extract verified role emails, phone numbers, social profiles, SaaS pricing tiers, DNS mail provider, and `/llms.txt` Markdown briefs.
+Enrich Domains batch processes up to 10 company domains or work emails with toggleable pricing, Markdown, DNS, people, and `/llms.txt` extraction. Convert URL to Markdown turns any public page into clean text ready for LLM prompts.
 
-## Links
+## Setup
 
-- GitHub & Ready-to-Import n8n Template: https://github.com/yun87457-web/website-contacts-pricing-mcp
+Install `n8n-nodes-sitebrief-enrichment` from Settings and then Community Nodes in n8n. Get a free RapidAPI key on [Website Contacts and Pricing SiteBrief on RapidAPI](https://rapidapi.com/HYunLe/api/website-contacts-socials-pricing-llm-brief-api). Add your key in the credential panel and save to test live enrichment.
+
+## AI Agent Support
+
+`usableAsTool` is enabled so n8n AI Agent nodes can enrich prospect domains and read web pages natively.
+
+## License
+
+MIT

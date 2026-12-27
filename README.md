@@ -2,6 +2,8 @@
 
 ![Ours - SiteBrief v1.3.2 Blind 30-Domain Batch Benchmark vs named Apify competitors](https://raw.githubusercontent.com/yun87457-web/adpulse-mcp-servers/main/assets/benchmarks/website-contacts-v132-blind30.png)
 
+[![yun87457-web/website-contacts-pricing-mcp MCP server](https://glama.ai/mcp/servers/yun87457-web/website-contacts-pricing-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yun87457-web/website-contacts-pricing-mcp)
+
 Extract MX-verified primary & secondary emails (`bestEmail`, `emails`, `otherEmails`), E.164 phones & separated fax numbers (`bestPhone`, `phones`, `phoneDetails`, `fax`), contact form detection (`contactFormKind`), key people (founders, execs, EU/German `/impressum`, opt-in domain-verified Wikidata `P856`), street-verified postal addresses, **20 social/messaging platforms**, live SaaS `/pricing` tiers & PLG flags, DNS `MX`/`SPF` email providers (with apex fallback), and `/llms.txt` or clean Markdown briefs from any domain, URL, work email, Apify `datasetId`, or CSV URL.
 
 Zero headless browser overhead (`256 MB` RAM default, `87.4 MB` peak on 30 unseen domains). **`$0` charged when 0 emails and 0 phone numbers are found by default** (`chargeOnlyWithContacts: true`), **`$0` start fee**, **`$0.35 / 1,000` enriched websites** (`$0.25` Gold+, **14,200+ free/mo** on `$5`). Runs in Apify Batch mode, persistent Standby REST API mode, or as a Streamable HTTP **MCP Server** (`POST /mcp`).

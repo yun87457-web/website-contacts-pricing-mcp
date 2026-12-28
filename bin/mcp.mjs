@@ -76,6 +76,10 @@ const TOOLS = [
       "type": "object"
     },
     "name": "enrich_company_website",
+    "rapidapi": {
+      "method": "GET",
+      "path": "/enrich"
+    },
     "annotations": {
       "title": "Enrich Company Website Contacts, Pricing, and Brief",
       "readOnlyHint": true,
@@ -199,6 +203,10 @@ const TOOLS = [
       "type": "object"
     },
     "name": "batch_enrich_domains",
+    "rapidapi": {
+      "method": "POST",
+      "path": "/enrich"
+    },
     "annotations": {
       "title": "Batch Enrich Company Domains",
       "readOnlyHint": true,
@@ -278,6 +286,10 @@ const TOOLS = [
       "type": "object"
     },
     "name": "extract_page_markdown",
+    "rapidapi": {
+      "method": "GET",
+      "path": "/markdown"
+    },
     "annotations": {
       "title": "Extract Public Web Page as Clean Markdown",
       "readOnlyHint": true,
@@ -305,6 +317,26 @@ const FETCH_TIMEOUT_MS = 45000;
 
 function writeMsg(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
+}
+
+function attachStructuredContent(result) {
+  if (!result || result.isError || result.structuredContent !== undefined) {
+    return result;
+  }
+  if (!Array.isArray(result.content)) {
+    return result;
+  }
+  for (const item of result.content) {
+    if (item?.type === "text" && typeof item.text === "string") {
+      try {
+        const parsed = JSON.parse(item.text);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return { ...result, structuredContent: parsed };
+        }
+      } catch {}
+    }
+  }
+  return result;
 }
 
 async function proxyApifyMcp(payload, token) {
@@ -446,7 +478,7 @@ async function handleRequest(msg) {
       try {
         const remote = await proxyApifyMcp({ jsonrpc: "2.0", id, method: "tools/call", params }, apifyToken);
         if (remote?.result !== undefined) {
-          return writeMsg({ jsonrpc: "2.0", id, result: remote.result });
+          return writeMsg({ jsonrpc: "2.0", id, result: attachStructuredContent(remote.result) });
         }
         if (remote?.error !== undefined) {
           return writeMsg({ jsonrpc: "2.0", id, error: remote.error });
@@ -463,7 +495,7 @@ async function handleRequest(msg) {
         return writeMsg({
           jsonrpc: "2.0",
           id,
-          result: { content: [{ type: "text", text: out }] }
+          result: attachStructuredContent({ content: [{ type: "text", text: out }] })
         });
       } catch (err) {
         return writeMsg({
@@ -494,7 +526,7 @@ async function handleRequest(msg) {
       return writeMsg({
         jsonrpc: "2.0",
         id,
-        result: { content: [{ type: "text", text: trialOut }] }
+        result: attachStructuredContent({ content: [{ type: "text", text: trialOut }] })
       });
     } catch (err) {
       return writeMsg({

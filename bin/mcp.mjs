@@ -20,7 +20,7 @@ const RAPIDAPI_HOST = "website-contacts-socials-pricing-llm-brief-api.p.rapidapi
 const REST_BASE_URL = process.env.REST_BASE_OVERRIDE || `https://${RAPIDAPI_HOST}`;
 const TOOLS = [
   {
-    "description": "Enrich a single company domain, URL, or work email with verified contact emails, phone numbers, 12+ social links, SaaS /pricing tiers & PLG signals, DNS MX/SPF email provider metadata, and /llms.txt or clean Markdown company brief.",
+    "description": "Enrich a single company domain, URL, or work email with verified contact emails, phone numbers, up to 20 social/messaging links, SaaS /pricing tiers & PLG signals, DNS MX/SPF email provider metadata, and /llms.txt or clean Markdown company brief. Defaults: includeDns=true, includeLlmsTxt=true, includeMarkdown=true, includePricing=true, llmsCacheTtlSeconds=300 (range 0-3600), maxPagesPerDomain=4 (range 1-8). Routing: Use enrich_company_website when enriching 1 company domain. Use batch_enrich_domains instead when enriching up to 50 domains concurrently. Use extract_page_markdown instead when you only want clean Markdown for a single URL without contact/pricing/DNS enrichment. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit, Pay-Per-Event domain-enriched billing at $0.35/1K Free with $0 when 0 contacts found), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns isError=true with a message on invalid domain input, upstream HTTP errors, or timeouts (45s); per-domain crawl failures appear in status/error.",
     "inputSchema": {
       "properties": {
         "domain": {
@@ -29,18 +29,22 @@ const TOOLS = [
         },
         "includeDns": {
           "default": true,
+          "description": "Run DNS MX/SPF email provider lookup (default true).",
           "type": "boolean"
         },
         "includeLlmsTxt": {
           "default": true,
+          "description": "Fetch /llms.txt brief when available (default true).",
           "type": "boolean"
         },
         "includeMarkdown": {
           "default": true,
+          "description": "Include clean Markdown homepage excerpt (default true).",
           "type": "boolean"
         },
         "includePricing": {
           "default": true,
+          "description": "Discover and extract live /pricing tiers and PLG signals (default true).",
           "type": "boolean"
         },
         "llmsCacheTtlSeconds": {
@@ -60,6 +64,7 @@ const TOOLS = [
         },
         "maxPagesPerDomain": {
           "default": 4,
+          "description": "Maximum pages to crawl for this domain (1-8, default 4).",
           "maximum": 8,
           "minimum": 1,
           "type": "integer"
@@ -77,14 +82,65 @@ const TOOLS = [
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": { "type": "string" },
+        "input": { "type": "string" },
+        "finalDomain": { "type": "string" },
+        "canonicalUrl": { "type": "string" },
+        "status": { "type": "string" },
+        "statusReason": { "type": "string" },
+        "statusCode": { "type": "integer" },
+        "companyName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "bestEmail": { "type": "string" },
+        "primaryEmails": { "type": "string" },
+        "emailVerificationStatus": { "type": "string" },
+        "emails": { "type": "array", "items": { "type": "object" } },
+        "otherEmails": { "type": "array", "items": { "type": "object" } },
+        "bestPhone": { "type": "string" },
+        "phones": { "type": "array", "items": { "type": "string" } },
+        "phoneDetails": { "type": "array", "items": { "type": "object" } },
+        "faxPhones": { "type": "array", "items": { "type": "string" } },
+        "contactFormUrl": { "type": "string" },
+        "contactFormKind": { "type": "string" },
+        "contactFormUrls": { "type": "array", "items": { "type": "string" } },
+        "socialLinks": { "type": "object" },
+        "socialLinksSummary": { "type": "string" },
+        "pricing": { "type": "object" },
+        "pricingSummary": { "type": "string" },
+        "dns": { "type": "object" },
+        "briefSource": { "type": "string" },
+        "llmsTxtUrl": { "type": "string" },
+        "llmsTxtCacheControl": { "type": "string" },
+        "llmsTxtCacheStatus": { "type": "string" },
+        "llmsTxtFetchedAt": { "type": "string" },
+        "llmsTxtEtag": { "type": "string" },
+        "llmsTxtNotModified": { "type": "boolean" },
+        "companyBrief": { "type": "string" },
+        "markdownExcerpt": { "type": "string" },
+        "pagesCrawled": { "type": "array", "items": { "type": "string" } },
+        "htmlInspected": { "type": "boolean" },
+        "scanConfidence": { "type": "string" },
+        "latencyMs": { "type": "integer" },
+        "address": { "type": "string" },
+        "keyPerson": { "type": "string" },
+        "keyPersonTitle": { "type": "string" },
+        "people": { "type": "array", "items": { "type": "object" } },
+        "error": { "type": "string" }
+      }
     }
   },
   {
-    "description": "Concurrently enrich up to 50 company domains, URLs, or work emails in a single call.",
+    "description": "Concurrently enrich up to 50 company domains, URLs, or work emails in a single call. Defaults: concurrency=8 (1-25), includeDns=true, includeLlmsTxt=true, includeMarkdown=true, includePricing=true, llmsCacheTtlSeconds=300 (0-3600), maxPagesPerDomain=4 (1-8), maxResults=0 (unlimited). Routing: Use batch_enrich_domains when enriching multiple domains in one call. Use enrich_company_website instead for a single domain (also supports llmsIfNoneMatch/llmsIfModifiedSince). Use extract_page_markdown instead when converting a single URL to Markdown. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit, Pay-Per-Event domain-enriched billing at $0.35/1K Free with $0 when 0 contacts found), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns isError=true if domains has no valid entries or exceeds limits, or on upstream HTTP/timeout errors (45s); rejected inputs appear in invalidTargets.",
     "inputSchema": {
       "properties": {
         "concurrency": {
           "default": 8,
+          "description": "Concurrent domain workers (1-25, default 8).",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
@@ -98,18 +154,22 @@ const TOOLS = [
         },
         "includeDns": {
           "default": true,
+          "description": "Run DNS MX/SPF email provider lookup (default true).",
           "type": "boolean"
         },
         "includeLlmsTxt": {
           "default": true,
+          "description": "Fetch /llms.txt brief when available (default true).",
           "type": "boolean"
         },
         "includeMarkdown": {
           "default": true,
+          "description": "Include clean Markdown homepage excerpt (default true).",
           "type": "boolean"
         },
         "includePricing": {
           "default": true,
+          "description": "Discover and extract live /pricing tiers and PLG signals (default true).",
           "type": "boolean"
         },
         "llmsCacheTtlSeconds": {
@@ -121,12 +181,14 @@ const TOOLS = [
         },
         "maxPagesPerDomain": {
           "default": 4,
+          "description": "Maximum pages to crawl per domain (1-8, default 4).",
           "maximum": 8,
           "minimum": 1,
           "type": "integer"
         },
         "maxResults": {
           "default": 0,
+          "description": "Optional cap on returned domain profiles (0 = unlimited).",
           "minimum": 0,
           "type": "integer"
         }
@@ -143,10 +205,66 @@ const TOOLS = [
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": ["count", "items"],
+      "properties": {
+        "count": { "type": "integer", "description": "Number of domain profiles in items." },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "domain": { "type": "string" },
+              "input": { "type": "string" },
+              "finalDomain": { "type": "string" },
+              "canonicalUrl": { "type": "string" },
+              "status": { "type": "string" },
+              "statusReason": { "type": "string" },
+              "statusCode": { "type": "integer" },
+              "companyName": { "type": "string" },
+              "tagline": { "type": "string" },
+              "description": { "type": "string" },
+              "bestEmail": { "type": "string" },
+              "primaryEmails": { "type": "string" },
+              "emailVerificationStatus": { "type": "string" },
+              "emails": { "type": "array", "items": { "type": "object" } },
+              "otherEmails": { "type": "array", "items": { "type": "object" } },
+              "bestPhone": { "type": "string" },
+              "phones": { "type": "array", "items": { "type": "string" } },
+              "phoneDetails": { "type": "array", "items": { "type": "object" } },
+              "faxPhones": { "type": "array", "items": { "type": "string" } },
+              "contactFormUrl": { "type": "string" },
+              "contactFormKind": { "type": "string" },
+              "contactFormUrls": { "type": "array", "items": { "type": "string" } },
+              "socialLinks": { "type": "object" },
+              "socialLinksSummary": { "type": "string" },
+              "pricing": { "type": "object" },
+              "pricingSummary": { "type": "string" },
+              "dns": { "type": "object" },
+              "briefSource": { "type": "string" },
+              "llmsTxtUrl": { "type": "string" },
+              "companyBrief": { "type": "string" },
+              "markdownExcerpt": { "type": "string" },
+              "pagesCrawled": { "type": "array", "items": { "type": "string" } },
+              "htmlInspected": { "type": "boolean" },
+              "scanConfidence": { "type": "string" },
+              "latencyMs": { "type": "integer" },
+              "address": { "type": "string" },
+              "keyPerson": { "type": "string" },
+              "keyPersonTitle": { "type": "string" },
+              "people": { "type": "array", "items": { "type": "object" } },
+              "error": { "type": "string" }
+            }
+          }
+        },
+        "invalidTargets": { "type": "array", "items": { "type": "string" } }
+      }
     }
   },
   {
-    "description": "Fetch any public web page URL and return clean LLM-ready Markdown, page title, meta description, and word count.",
+    "description": "Fetch any public web page URL and return clean LLM-ready Markdown, page title, meta description, and word count. Routing: Use extract_page_markdown when converting a single page URL to clean Markdown. Use enrich_company_website instead when you want emails, phones, socials, /pricing tiers, DNS MX/SPF, and /llms.txt for a company domain. Use batch_enrich_domains instead for concurrent multi-domain enrichment. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit, Pay-Per-Event domain-enriched billing at $0.35/1K Free), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns isError=true on missing/invalid URL, upstream HTTP errors, or timeouts (45s).",
     "inputSchema": {
       "properties": {
         "url": {
@@ -166,6 +284,18 @@ const TOOLS = [
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "statusCode": { "type": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "markdown": { "type": "string" },
+        "wordCount": { "type": "integer" },
+        "latencyMs": { "type": "integer" }
+      }
     }
   }
 ];
@@ -266,7 +396,7 @@ async function handleRequest(msg) {
       jsonrpc: "2.0",
       id,
       result: {
-        protocolVersion: params?.protocolVersion || "2024-11-05",
+        protocolVersion: params?.protocolVersion || "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: SERVER_NAME, version: SERVER_VERSION }
       }
@@ -284,22 +414,11 @@ async function handleRequest(msg) {
 
   if (method === "tools/list") {
     if (!hasId) return;
-    const apifyToken = process.env.APIFY_TOKEN;
-    if (apifyToken) {
-      try {
-        const remote = await proxyApifyMcp({ jsonrpc: "2.0", id, method: "tools/list", params: params || {} }, apifyToken);
-        if (remote?.result?.tools) {
-          return writeMsg({ jsonrpc: "2.0", id, result: remote.result });
-        }
-      } catch (err) {
-        process.stderr.write(`[mcp] fallback to local schema: ${err.message}\n`);
-      }
-    }
     return writeMsg({
       jsonrpc: "2.0",
       id,
       result: {
-        tools: TOOLS.map(({ name, description, annotations, inputSchema }) => ({ name, description, annotations, inputSchema }))
+        tools: TOOLS.map(({ name, description, annotations, inputSchema, outputSchema }) => ({ name, description, annotations, inputSchema, outputSchema }))
       }
     });
   }

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-sitebrief-enrichment",
-  "version": "2.0.0",
+  "version": "2.0.2",
   "description": "n8n community node for company website contacts, emails, phones, socials, live SaaS pricing tiers, DNS stack, /llms.txt briefs, and URL to Markdown via RapidAPI",
   "keywords": [
     "n8n-community-node-package",

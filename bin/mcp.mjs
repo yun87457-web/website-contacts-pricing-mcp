@@ -9,10 +9,11 @@
  *   - APIFY_TOKEN   (Apify Standby Streamable HTTP MCP backend — Free tier available)
  *   - RAPIDAPI_KEY  (RapidAPI REST backend — Free Basic plan available)
  */
+import { readFileSync } from "node:fs";
 import readline from "node:readline";
 
 const SERVER_NAME = "sitebrief-website-contacts-pricing-mcp";
-const SERVER_VERSION = "1.1.3";
+const SERVER_VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const APIFY_MCP_URL = process.env.MCP_ENDPOINT_OVERRIDE || "https://spiky-closet--website-contacts-pricing-intel.apify.actor/mcp";
 const APIFY_URL = "https://apify.com/spiky_closet/website-contacts-pricing-intel";
 const RAPIDAPI_URL = "https://rapidapi.com/HYunLe/api/website-contacts-socials-pricing-llm-brief-api";
@@ -68,6 +69,38 @@ const TOOLS = [
           "maximum": 8,
           "minimum": 1,
           "type": "integer"
+        },
+        "chargeOnlyWithContacts": {
+          "default": true,
+          "description": "When true (default), domains with 0 emails and 0 phones are NOT billed ($0).",
+          "type": "boolean"
+        },
+        "defaultPhoneCountry": {
+          "description": "ISO-2 country code for E.164 phone normalization (auto-inferred from ccTLD or US if omitted).",
+          "type": "string"
+        },
+        "includePeople": {
+          "default": true,
+          "type": "boolean"
+        },
+        "includeWikidataPeople": {
+          "default": false,
+          "description": "Optional domain-verified Wikidata CEO/Founder fallback when JSON-LD/team/legal pages list 0 people.",
+          "type": "boolean"
+        },
+        "maxDepth": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "respectRobotsTxt": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sameDomainOnly": {
+          "default": false,
+          "type": "boolean"
         }
       },
       "required": [
@@ -90,51 +123,165 @@ const TOOLS = [
     "outputSchema": {
       "type": "object",
       "properties": {
-        "domain": { "type": "string" },
-        "input": { "type": "string" },
-        "finalDomain": { "type": "string" },
-        "canonicalUrl": { "type": "string" },
-        "status": { "type": "string" },
-        "statusReason": { "type": "string" },
-        "statusCode": { "type": "integer" },
-        "companyName": { "type": "string" },
-        "tagline": { "type": "string" },
-        "description": { "type": "string" },
-        "bestEmail": { "type": "string" },
-        "primaryEmails": { "type": "string" },
-        "emailVerificationStatus": { "type": "string" },
-        "emails": { "type": "array", "items": { "type": "object" } },
-        "otherEmails": { "type": "array", "items": { "type": "object" } },
-        "bestPhone": { "type": "string" },
-        "phones": { "type": "array", "items": { "type": "string" } },
-        "phoneDetails": { "type": "array", "items": { "type": "object" } },
-        "faxPhones": { "type": "array", "items": { "type": "string" } },
-        "contactFormUrl": { "type": "string" },
-        "contactFormKind": { "type": "string" },
-        "contactFormUrls": { "type": "array", "items": { "type": "string" } },
-        "socialLinks": { "type": "object" },
-        "socialLinksSummary": { "type": "string" },
-        "pricing": { "type": "object" },
-        "pricingSummary": { "type": "string" },
-        "dns": { "type": "object" },
-        "briefSource": { "type": "string" },
-        "llmsTxtUrl": { "type": "string" },
-        "llmsTxtCacheControl": { "type": "string" },
-        "llmsTxtCacheStatus": { "type": "string" },
-        "llmsTxtFetchedAt": { "type": "string" },
-        "llmsTxtEtag": { "type": "string" },
-        "llmsTxtNotModified": { "type": "boolean" },
-        "companyBrief": { "type": "string" },
-        "markdownExcerpt": { "type": "string" },
-        "pagesCrawled": { "type": "array", "items": { "type": "string" } },
-        "htmlInspected": { "type": "boolean" },
-        "scanConfidence": { "type": "string" },
-        "latencyMs": { "type": "integer" },
-        "address": { "type": "string" },
-        "keyPerson": { "type": "string" },
-        "keyPersonTitle": { "type": "string" },
-        "people": { "type": "array", "items": { "type": "object" } },
-        "error": { "type": "string" }
+        "domain": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string"
+        },
+        "finalDomain": {
+          "type": "string"
+        },
+        "canonicalUrl": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "statusReason": {
+          "type": "string"
+        },
+        "statusCode": {
+          "type": "integer"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "bestEmail": {
+          "type": "string"
+        },
+        "primaryEmails": {
+          "type": "string"
+        },
+        "emailVerificationStatus": {
+          "type": "string"
+        },
+        "emails": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "otherEmails": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bestPhone": {
+          "type": "string"
+        },
+        "phones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "phoneDetails": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "faxPhones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contactFormUrl": {
+          "type": "string"
+        },
+        "contactFormKind": {
+          "type": "string"
+        },
+        "contactFormUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "socialLinks": {
+          "type": "object"
+        },
+        "socialLinksSummary": {
+          "type": "string"
+        },
+        "pricing": {
+          "type": "object"
+        },
+        "pricingSummary": {
+          "type": "string"
+        },
+        "dns": {
+          "type": "object"
+        },
+        "briefSource": {
+          "type": "string"
+        },
+        "llmsTxtUrl": {
+          "type": "string"
+        },
+        "llmsTxtCacheControl": {
+          "type": "string"
+        },
+        "llmsTxtCacheStatus": {
+          "type": "string"
+        },
+        "llmsTxtFetchedAt": {
+          "type": "string"
+        },
+        "llmsTxtEtag": {
+          "type": "string"
+        },
+        "llmsTxtNotModified": {
+          "type": "boolean"
+        },
+        "companyBrief": {
+          "type": "string"
+        },
+        "markdownExcerpt": {
+          "type": "string"
+        },
+        "pagesCrawled": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "htmlInspected": {
+          "type": "boolean"
+        },
+        "scanConfidence": {
+          "type": "string"
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "address": {
+          "type": "string"
+        },
+        "keyPerson": {
+          "type": "string"
+        },
+        "keyPersonTitle": {
+          "type": "string"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "error": {
+          "type": "string"
+        }
       }
     }
   },
@@ -195,6 +342,39 @@ const TOOLS = [
           "description": "Optional cap on returned domain profiles (0 = unlimited).",
           "minimum": 0,
           "type": "integer"
+        },
+        "chargeOnlyWithContacts": {
+          "default": true,
+          "type": "boolean"
+        },
+        "dedupeByFinalDomain": {
+          "default": false,
+          "type": "boolean"
+        },
+        "defaultPhoneCountry": {
+          "type": "string"
+        },
+        "includePeople": {
+          "default": true,
+          "type": "boolean"
+        },
+        "includeWikidataPeople": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maxDepth": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "respectRobotsTxt": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sameDomainOnly": {
+          "default": false,
+          "type": "boolean"
         }
       },
       "required": [
@@ -216,58 +396,173 @@ const TOOLS = [
     },
     "outputSchema": {
       "type": "object",
-      "required": ["count", "items"],
+      "required": [
+        "count",
+        "items"
+      ],
       "properties": {
-        "count": { "type": "integer", "description": "Number of domain profiles in items." },
+        "count": {
+          "type": "integer",
+          "description": "Number of domain profiles in items."
+        },
         "items": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "domain": { "type": "string" },
-              "input": { "type": "string" },
-              "finalDomain": { "type": "string" },
-              "canonicalUrl": { "type": "string" },
-              "status": { "type": "string" },
-              "statusReason": { "type": "string" },
-              "statusCode": { "type": "integer" },
-              "companyName": { "type": "string" },
-              "tagline": { "type": "string" },
-              "description": { "type": "string" },
-              "bestEmail": { "type": "string" },
-              "primaryEmails": { "type": "string" },
-              "emailVerificationStatus": { "type": "string" },
-              "emails": { "type": "array", "items": { "type": "object" } },
-              "otherEmails": { "type": "array", "items": { "type": "object" } },
-              "bestPhone": { "type": "string" },
-              "phones": { "type": "array", "items": { "type": "string" } },
-              "phoneDetails": { "type": "array", "items": { "type": "object" } },
-              "faxPhones": { "type": "array", "items": { "type": "string" } },
-              "contactFormUrl": { "type": "string" },
-              "contactFormKind": { "type": "string" },
-              "contactFormUrls": { "type": "array", "items": { "type": "string" } },
-              "socialLinks": { "type": "object" },
-              "socialLinksSummary": { "type": "string" },
-              "pricing": { "type": "object" },
-              "pricingSummary": { "type": "string" },
-              "dns": { "type": "object" },
-              "briefSource": { "type": "string" },
-              "llmsTxtUrl": { "type": "string" },
-              "companyBrief": { "type": "string" },
-              "markdownExcerpt": { "type": "string" },
-              "pagesCrawled": { "type": "array", "items": { "type": "string" } },
-              "htmlInspected": { "type": "boolean" },
-              "scanConfidence": { "type": "string" },
-              "latencyMs": { "type": "integer" },
-              "address": { "type": "string" },
-              "keyPerson": { "type": "string" },
-              "keyPersonTitle": { "type": "string" },
-              "people": { "type": "array", "items": { "type": "object" } },
-              "error": { "type": "string" }
+              "domain": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              },
+              "finalDomain": {
+                "type": "string"
+              },
+              "canonicalUrl": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "statusReason": {
+                "type": "string"
+              },
+              "statusCode": {
+                "type": "integer"
+              },
+              "companyName": {
+                "type": "string"
+              },
+              "tagline": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "bestEmail": {
+                "type": "string"
+              },
+              "primaryEmails": {
+                "type": "string"
+              },
+              "emailVerificationStatus": {
+                "type": "string"
+              },
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "otherEmails": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "bestPhone": {
+                "type": "string"
+              },
+              "phones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "phoneDetails": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "faxPhones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contactFormUrl": {
+                "type": "string"
+              },
+              "contactFormKind": {
+                "type": "string"
+              },
+              "contactFormUrls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "socialLinks": {
+                "type": "object"
+              },
+              "socialLinksSummary": {
+                "type": "string"
+              },
+              "pricing": {
+                "type": "object"
+              },
+              "pricingSummary": {
+                "type": "string"
+              },
+              "dns": {
+                "type": "object"
+              },
+              "briefSource": {
+                "type": "string"
+              },
+              "llmsTxtUrl": {
+                "type": "string"
+              },
+              "companyBrief": {
+                "type": "string"
+              },
+              "markdownExcerpt": {
+                "type": "string"
+              },
+              "pagesCrawled": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "htmlInspected": {
+                "type": "boolean"
+              },
+              "scanConfidence": {
+                "type": "string"
+              },
+              "latencyMs": {
+                "type": "integer"
+              },
+              "address": {
+                "type": "string"
+              },
+              "keyPerson": {
+                "type": "string"
+              },
+              "keyPersonTitle": {
+                "type": "string"
+              },
+              "people": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "error": {
+                "type": "string"
+              }
             }
           }
         },
-        "invalidTargets": { "type": "array", "items": { "type": "string" } }
+        "invalidTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -300,13 +595,27 @@ const TOOLS = [
     "outputSchema": {
       "type": "object",
       "properties": {
-        "url": { "type": "string" },
-        "statusCode": { "type": "integer" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "markdown": { "type": "string" },
-        "wordCount": { "type": "integer" },
-        "latencyMs": { "type": "integer" }
+        "url": {
+          "type": "string"
+        },
+        "statusCode": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "wordCount": {
+          "type": "integer"
+        },
+        "latencyMs": {
+          "type": "integer"
+        }
       }
     }
   }
